@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Atom\Tests\Database\Converters;
 
-use Atom\Database\{Db, Model};
-use Atom\Database\Orm\Attributes\{Column, PrimaryKey, Table};
-use Atom\Database\Orm\Converter\JsonArrayConverter;
-use Atom\Database\Orm\{EntityMetadataFactory, PdoConnection, RowHydrator};
-use Atom\Database\Sql\Compiler\SqliteCompiler;
+use Atom\Orm\{Db, Model};
+use Atom\Orm\Attributes\{Column, PrimaryKey, Table};
+use Atom\Orm\Converter\JsonArrayConverter;
+use Atom\Orm\{EntityMetadataFactory, PdoConnection, RowHydrator};
+use Atom\Sql\Compiler\SqliteCompiler;
 use InvalidArgumentException;
 use JsonException;
 use PDO;

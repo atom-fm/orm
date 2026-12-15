@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Atom\Database\Orm;
+namespace Atom\Orm;
 
-use Atom\Database\Orm\Attributes\Column;
-use Error;
+use Atom\Orm\Attributes\Column;
 use InvalidArgumentException;
 use ReflectionNamedType;
 use ReflectionProperty;
@@ -83,10 +82,6 @@ final readonly class ColumnMetadata
 
     public function getValueOrNull(object $entity): mixed
     {
-        try {
-            return $this->property->getValue($entity);
-        } catch (Error) {
-            return null;
-        }
+        return $this->isInitialized($entity) ? $this->getValue($entity) : null;
     }
 }

@@ -5,10 +5,10 @@ Atom ORM provides attribute-based entity mapping, models, relations, and PDO per
 ## Installation
 
 ```sh
-composer require atom-fm/orm
+composer require "atom-fm/orm:^2.0"
 ```
 
-Use PHP 8.4 with the PDO driver for your database. The current Composer constraint selects the 0.1 series of Atom SQL. Atom Database can manage schema and migrations for the same connection.
+Use PHP 8.4 with the PDO driver for your database. Composer installs Atom SQL automatically. Atom Database can manage schema and migrations for the same connection.
 
 ## Save and query a model
 
@@ -21,13 +21,13 @@ The model's table and column attributes map PHP properties to database fields. A
 
 require __DIR__ . "/vendor/autoload.php";
 
-use Atom\Database\Db;
-use Atom\Database\Model;
-use Atom\Database\Orm\Attributes\Column;
-use Atom\Database\Orm\Attributes\PrimaryKey;
-use Atom\Database\Orm\Attributes\Table;
-use Atom\Database\Orm\PdoConnection;
-use Atom\Database\Sql\Compiler\SqliteCompiler;
+use Atom\Orm\Db;
+use Atom\Orm\Model;
+use Atom\Orm\Attributes\Column;
+use Atom\Orm\Attributes\PrimaryKey;
+use Atom\Orm\Attributes\Table;
+use Atom\Orm\PdoConnection;
+use Atom\Sql\Compiler\SqliteCompiler;
 
 #[Table("articles")]
 final class Article extends Model
@@ -57,6 +57,12 @@ foreach ($page as $article) {
 
 Use `$db->select(Article::class)` and `$db->save($article)` to choose the database explicitly. Use `Model::useDb()` when calling the model's convenience methods through a shared default database.
 
+## Inspect a mapping
+
+Use `$db->metadata(Article::class)` to inspect the table, columns, keys, and relationships without running a query. For example, `$db->metadata(Article::class)->primaryKey()?->columnName` returns the mapped name of a single primary key.
+
+The ORM shares each class mapping across connections in the same PHP process. Column converters must be stateless. Hydrated objects keep their own original values and changes.
+
 ## Choose the result shape
 
 Use the model class when you want hydrated entities and the table name when
@@ -79,7 +85,7 @@ projection's properties.
 ## Load and filter relationships
 
 For an article with comments, add this property to the `Article` model and
-import `Atom\Database\Orm\Attributes\HasMany`. Map the related `Comment`
+import `Atom\Orm\Attributes\HasMany`. Map the related `Comment`
 model to the comments table, with `article_id` pointing to the article's ID.
 
 ```php
@@ -152,7 +158,9 @@ On PostgreSQL, entity inserts read generated primary keys directly from the inse
 
 When an entity has a generated primary key and no insertable columns, `save()` lets the database supply the defaults and assigns the generated key to the entity.
 
-`paginate()` returns a `PageResult` with the page items, page number, page size, and totals. It supports iteration and JSON serialization. For SQLite, enable `PDO::SQLITE_ATTR_EXTENDED_RESULT_CODES` on your connection to distinguish unique violations from other constraint errors.
+`total()`, `sum("price")`, and `max("price")` operate on the selected rows, including any limit and offset. For grouped results, `total()` counts groups and you can sum or find the maximum of a selected aggregate alias. `total("price")` counts non-null values. Empty results return zero for counts and null for sums and maxima. These methods leave the original query unchanged.
+
+`paginate()` returns a `PageResult` with the page items, page number, page size, and totals. Its total covers all matching rows before paging. It supports iteration and JSON serialization. For SQLite, enable `PDO::SQLITE_ATTR_EXTENDED_RESULT_CODES` on your connection to distinguish unique violations from other constraint errors.
 
 ## Supported API
 
@@ -167,7 +175,7 @@ ORM is in maintenance mode. Routine changes focus on fixes, compatibility, and d
 
 ## Framework integration
 
-- Framework's `DatabaseConnection` extends `PdoConnection` and passes in a lazy PDO factory and a dialect compiler. Migrations and database queues use this connection contract.
+- Framework's `Connection` extends `PdoConnection` and passes in a lazy PDO factory and a dialect compiler. Migrations and database queues use this connection contract.
 - Framework registers `Db`, `EntityMetadataFactory`, and `RowHydrator` as services. Startup calls `Model::useDb()` to configure the default database for models and the database facade.
 - The API model builder recognizes `PageResult` when generating response schemas. Framework owns database configuration, schema changes, and migration orchestration.
 
@@ -176,13 +184,13 @@ ORM is in maintenance mode. Routine changes focus on fixes, compatibility, and d
 Map a PHP array to JSON with the column converter option:
 
 ```php
-#[Column("preferences", converter: \Atom\Database\Orm\Converter\JsonArrayConverter::class)]
+#[Column("preferences", converter: \Atom\Orm\Converter\JsonArrayConverter::class)]
 public ?array $preferences = null;
 ```
 
 SQL `NULL` stays `null`, and JSON `[]` stays an empty list. Malformed or non-array JSON is rejected. Nested JSON objects remain objects to preserve their shape. Saving and dirty checking use the converted storage value; projections apply converters only when declared on their own properties. Raw rows and bulk/storage APIs remain unconverted.
 
-Custom stateless converters implement `Atom\Database\Orm\ColumnConverterInterface` (`fromDatabase()` and `toDatabase()`) and have a parameterless constructor. Values pass through the column converter before the model's general toDatabaseValue conversion.
+Custom stateless converters implement `Atom\Orm\ColumnConverterInterface` (`fromDatabase()` and `toDatabase()`) and have a parameterless constructor. Values pass through the column converter before the model's general toDatabaseValue conversion.
 
 ## MySQL and PostgreSQL integration tests
 

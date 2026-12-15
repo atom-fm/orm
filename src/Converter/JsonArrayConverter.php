@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Atom\Database\Orm\Converter;
+namespace Atom\Orm\Converter;
 
-use Atom\Database\Orm\ColumnConverterInterface;
+use Atom\Orm\ColumnConverterInterface;
 use UnexpectedValueException;
 
 /** Maps a JSON list to a PHP list. Nested JSON objects remain objects. */

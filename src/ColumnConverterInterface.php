@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Atom\Database\Orm;
+namespace Atom\Orm;
 
 /** Stateless column conversion; implementations must have a parameterless constructor. */
 interface ColumnConverterInterface

@@ -6,7 +6,7 @@
     "require": {
         "php": "^8.4",
         "ext-pdo": "*",
-        "atom-fm/sql": "^2.0"
+        "atom-fm/sql": "^2.1"
     },
     "require-dev": {
         "phpunit/phpunit": "^11.0",
@@ -27,7 +27,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "2.2.x-dev"
+            "dev-master": "2.3.x-dev"
         }
     },
     "minimum-stability": "dev",
